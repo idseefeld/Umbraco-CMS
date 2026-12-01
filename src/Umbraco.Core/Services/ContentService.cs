@@ -588,7 +588,12 @@ public class ContentService : PublishableContentServiceBase<IContent>, IContentS
     }
 
     /// <inheritdoc />
+    [Obsolete("Please use the method overload with all parameters. Scheduled for removal in Umbraco 19.")]
     public IEnumerable<IContent> GetPagedDescendants(int id, long pageIndex, int pageSize, out long totalChildren, IQuery<IContent>? filter = null, Ordering? ordering = null)
+        => GetPagedDescendants(id, pageIndex, pageSize, out totalChildren, propertyAliases: null, filter: filter, ordering: ordering);
+
+    /// <inheritdoc />
+    public IEnumerable<IContent> GetPagedDescendants(int id, long pageIndex, int pageSize, out long totalRecords, string[]? propertyAliases, IQuery<IContent>? filter, Ordering? ordering)
     {
         ordering ??= Ordering.By("Path");
 
@@ -603,14 +608,14 @@ public class ContentService : PublishableContentServiceBase<IContent>, IContentS
                     _entityRepository.GetAllPaths(Constants.ObjectTypes.Document, id).ToArray();
                 if (contentPath.Length == 0)
                 {
-                    totalChildren = 0;
+                    totalRecords = 0;
                     return Enumerable.Empty<IContent>();
                 }
 
-                return GetPagedLocked(GetPagedDescendantQuery(contentPath[0].Path), pageIndex, pageSize, out totalChildren, filter, ordering);
+                return GetPagedLocked(GetPagedDescendantQuery(contentPath[0].Path), pageIndex, pageSize, out totalRecords, filter, ordering, propertyAliases);
             }
 
-            return GetPagedLocked(null, pageIndex, pageSize, out totalChildren, filter, ordering);
+            return GetPagedLocked(null, pageIndex, pageSize, out totalRecords, filter, ordering, propertyAliases);
         }
     }
 
@@ -625,7 +630,7 @@ public class ContentService : PublishableContentServiceBase<IContent>, IContentS
         return query;
     }
 
-    private IEnumerable<IContent> GetPagedLocked(IQuery<IContent>? query, long pageIndex, int pageSize, out long totalChildren, IQuery<IContent>? filter, Ordering? ordering)
+    private IEnumerable<IContent> GetPagedLocked(IQuery<IContent>? query, long pageIndex, int pageSize, out long totalChildren, IQuery<IContent>? filter, Ordering? ordering, string[]? propertyAliases = null)
     {
         if (pageIndex < 0)
         {
@@ -642,7 +647,7 @@ public class ContentService : PublishableContentServiceBase<IContent>, IContentS
             throw new ArgumentNullException(nameof(ordering));
         }
 
-        return _documentRepository.GetPage(query, pageIndex, pageSize, out totalChildren, propertyAliases: null, filter, ordering);
+        return _documentRepository.GetPage(query, pageIndex, pageSize, out totalChildren, propertyAliases, filter, ordering);
     }
 
     /// <summary>
@@ -919,7 +924,9 @@ public class ContentService : PublishableContentServiceBase<IContent>, IContentS
         return cultures.Select(x => x.EnsureCultureCode()!).ToArray();
     }
 
-    private static bool ProvidedCulturesIndicatePublishAll(string[] cultures) => cultures.Length == 0 || (cultures.Length == 1 && cultures[0] == "invariant");
+    // An empty array means "publish all". "invariant" may also appear more than once, for example when a caller
+    // sends it once per segment. Duplicates are tolerated here as they are for actual culture codes.
+    private static bool ProvidedCulturesIndicatePublishAll(string[] cultures) => cultures.All(culture => culture == "invariant");
 
     /// <summary>
     /// Publishes a branch of content items starting from the specified document.
@@ -1012,7 +1019,7 @@ public class ContentService : PublishableContentServiceBase<IContent>, IContentS
 
                 // important to order by Path ASC so make it explicit in case defaults change
                 // ReSharper disable once RedundantArgumentDefaultValue
-                foreach (IContent d in GetPagedDescendants(document.Id, page, pageSize, out _, ordering: Ordering.By("Path", Direction.Ascending)))
+                foreach (IContent d in GetPagedDescendants(document.Id, page, pageSize, out _, propertyAliases: null, filter: null, ordering: Ordering.By("Path", Direction.Ascending)))
                 {
                     count++;
 
@@ -1261,15 +1268,7 @@ public class ContentService : PublishableContentServiceBase<IContent>, IContentS
             // trashed and are re-homed under the recycle bin root - see PerformMoveLocked
             var leaveDescendantsInRecycleBin = includeDescendants is false && content.Trashed && parentId != Constants.System.RecycleBinContent;
 
-            // if the content was trashed under another content, and so has a published version,
-            // it cannot move back as published but has to be unpublished first - that's for the
-            // root content, everything underneath will retain its published status
-            if (content.Trashed && content.Published)
-            {
-                // however, it had been masked when being trashed, so there's no need for
-                // any special event here - just change its state
-                content.PublishedState = PublishedState.Unpublishing;
-            }
+            string[]? culturesUnpublishedByRestore = UnpublishRestoredRoot(content);
 
             PerformMoveLocked(content, parentId, parent, userId, moves, trashed, includeDescendants);
 
@@ -1283,12 +1282,16 @@ public class ContentService : PublishableContentServiceBase<IContent>, IContentS
                     .Where(x => x.ParentId == Constants.System.RecycleBinContent)
                     .ToArray();
                 scope.Notifications.Publish(
-                    new ContentTreeChangeNotification(content.Yield().Concat(rehomedChildren), TreeChangeTypes.RefreshBranch, eventMessages));
+                    new ContentTreeChangeNotification(
+                        rehomedChildren
+                            .Select(child => new TreeChange<IContent>(child, TreeChangeTypes.RefreshBranch))
+                            .Prepend(new TreeChange<IContent>(content, TreeChangeTypes.RefreshBranch, null, culturesUnpublishedByRestore)),
+                        eventMessages));
             }
             else
             {
                 scope.Notifications.Publish(
-                    new ContentTreeChangeNotification(content, TreeChangeTypes.RefreshBranch, eventMessages));
+                    new ContentTreeChangeNotification(content, TreeChangeTypes.RefreshBranch, null, culturesUnpublishedByRestore, eventMessages));
             }
 
             // changes
@@ -1308,6 +1311,30 @@ public class ContentService : PublishableContentServiceBase<IContent>, IContentS
             scope.Complete();
             return OperationResult.Succeed(eventMessages);
         }
+    }
+
+    // A root restored from the recycle bin can't come back published; its descendants keep their status.
+    // Report the cultures unpublished here so publish status and caches update. A root that was already
+    // unpublished reports an empty set rather than null: saving it rewrites its culture flags, so its
+    // publish status still has to be read again.
+    private static string[]? UnpublishRestoredRoot(IContent content)
+    {
+        if (content.Trashed is false)
+        {
+            return null;
+        }
+
+        if (content.Published is false)
+        {
+            return [];
+        }
+
+        string[] unpublishedCultures = content.ContentType.VariesByCulture()
+            ? content.PublishedCultures.ToArray()
+            : ["*"];
+        content.UnpublishCulture("*");
+        content.PublishedState = PublishedState.Unpublishing;
+        return unpublishedCultures;
     }
 
     // MUST be called from within WriteLock
@@ -1595,7 +1622,7 @@ public class ContentService : PublishableContentServiceBase<IContent>, IContentS
                 while (page * pageSize < total)
                 {
                     IEnumerable<IContent> descendants =
-                        GetPagedDescendants(content.Id, page++, pageSize, out total);
+                        GetPagedDescendants(content.Id, page++, pageSize, out total, propertyAliases: null, filter: null, ordering: null);
                     foreach (IContent descendant in descendants)
                     {
                         // when copying a branch into itself, the copy of a root would be seen as a descendant
@@ -2345,7 +2372,7 @@ public class ContentService : PublishableContentServiceBase<IContent>, IContentS
         while (total > 0)
         {
             // get descendants - ordered from deepest to shallowest
-            IEnumerable<IContent> descendants = GetPagedDescendants(content.Id, 0, pageSize, out total, ordering: Ordering.By("Path", Direction.Descending));
+            IEnumerable<IContent> descendants = GetPagedDescendants(content.Id, 0, pageSize, out total, propertyAliases: null, filter: null, ordering: Ordering.By("Path", Direction.Descending));
             foreach (IContent c in descendants)
             {
                 DoDelete(c);

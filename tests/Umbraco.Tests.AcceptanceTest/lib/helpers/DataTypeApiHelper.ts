@@ -1847,6 +1847,24 @@ export class DataTypeApiHelper {
     return await this.save(dataType);
   }
 
+  async createContentPickerSourceDataTypeWithDynamicRootAndQueryStep(name: string, originAlias: string, queryStepAlias: string, docTypeKeys: string[]) {
+    await this.ensureNameNotExists(name);
+
+    const dataType = new MultiNodeTreePickerDataTypeBuilder()
+      .withName(name)
+      .addStartNode()
+        .withType('content')
+        .withOriginAlias(originAlias)
+        .addQueryStep()
+          .withAlias(queryStepAlias)
+          .withDocTypeKeys(docTypeKeys)
+          .done()
+        .done()
+      .build();
+
+    return await this.save(dataType);
+  }
+
   async doesContentPickerHaveDynamicRoot(dataTypeName: string, originAlias: string) {
     const dataType = await this.getByName(dataTypeName);
     const startNodeValue = dataType.values.find((item: any) => item.alias === 'startNode');
@@ -1872,6 +1890,12 @@ export class DataTypeApiHelper {
       return value.every(item => valueData.value.includes(item));
     }
     return valueData?.value === value;
+  }
+
+  async doesApprovedColorHaveColorWithLabel(dataTypeName: string, color: string, label: string) {
+    const dataTypeData = await this.getByName(dataTypeName);
+    const valueData = dataTypeData.values.find(item => item.alias === 'items');
+    return valueData?.value.some(item => item.value === color && item.label === label) ?? false;
   }
 
   async doesApprovedColorHaveColor(dataTypeName: string, color: string) {
