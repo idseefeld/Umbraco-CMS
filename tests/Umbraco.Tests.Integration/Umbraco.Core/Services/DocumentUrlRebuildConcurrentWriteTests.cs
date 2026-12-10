@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
+using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Configuration.Models;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Persistence.Repositories;
@@ -285,9 +286,11 @@ internal sealed class DocumentUrlRebuildConcurrentWriteTests : UmbracoIntegratio
 
         public void Configure(ConnectionStrings umbracoConnectionString)
         {
-            if (BaseTestDatabase.IsSqlite() is false)
+            // The harness configures the database before the fixture's own setup can ignore the test.
+            if (Constants.ProviderNames.SQLLite.InvariantEquals(umbracoConnectionString.ProviderName) is false)
             {
-                Assert.Ignore("The conflict under test is specific to SQLite's WAL snapshot isolation.");
+                _inner.Configure(umbracoConnectionString);
+                return;
             }
 
             _filePath = Path.Combine(Path.GetTempPath(), $"umbraco-{Guid.NewGuid():N}.sqlite.db");
