@@ -22,9 +22,9 @@ namespace Umbraco.Cms.Tests.Integration.Umbraco.Core.Services;
 
 /// <summary>
 /// Integration tests that verify the end-to-end behavior of the URL persistence on publish:
-/// <see cref="DocumentUrlServiceContentTreeChangeNotificationHandler"/> writes URL segments to the database after
-/// the commit and <see cref="DocumentUrlAliasContentRefreshNotificationHandler"/> writes URL aliases inside the
-/// content transaction, while the cache-only variants (<c>UpdateUrlSegmentCacheAsync</c> /
+/// <see cref="DocumentUrlContentRefreshNotificationHandler"/> writes URL segments and
+/// <see cref="DocumentUrlAliasContentRefreshNotificationHandler"/> writes URL aliases inside the content transaction,
+/// while the cache-only variants (<c>UpdateUrlSegmentCacheAsync</c> /
 /// <c>UpdateAliasCacheAsync</c> etc.) leave the database unchanged.
 /// </summary>
 [TestFixture]
@@ -65,7 +65,6 @@ internal sealed class DocumentUrlServiceContentTreeChangeTests : UmbracoIntegrat
         builder.AddNotificationHandler<ContentTreeChangeNotification, ContentTreeChangeDistributedCacheNotificationHandler>();
         builder.AddNotificationAsyncHandler<UmbracoApplicationStartingNotification, DocumentUrlServiceInitializerNotificationHandler>();
         builder.AddNotificationAsyncHandler<UmbracoApplicationStartingNotification, DocumentUrlAliasServiceInitializerNotificationHandler>();
-        // DocumentUrlServiceContentTreeChangeNotificationHandler is globally registered via UmbracoBuilder.cs
     }
 
     [TearDown]
@@ -359,7 +358,7 @@ internal sealed class DocumentUrlServiceContentTreeChangeTests : UmbracoIntegrat
         Assert.That(
             rows,
             Is.Not.Empty,
-            "The ContentTreeChangeNotification handler must write URL segments to the database on publish.");
+            "The content refresh notification handler must write URL segments to the database on publish.");
     }
 
     /// <summary>
