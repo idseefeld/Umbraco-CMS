@@ -391,6 +391,11 @@ export class DataTypeUiHelper extends UiBaseLocators {
     await this.click(this.duplicateToBtn);
   }
 
+  async isReplacePropertyEditorButtonVisible(isVisible: boolean = true) {
+    await this.isVisible(this.propertyEditor);
+    await this.isVisible(this.propertyEditor.getByLabel('Replace', {exact: true}), isVisible);
+  }
+
   async isDataTypeTreeItemVisible(name: string, isVisible: boolean = true) {
     await this.expandTreeRoot(this.dataTypeTreeRoot);
     await this.isTreeItemVisible(name, isVisible);
@@ -483,6 +488,10 @@ export class DataTypeUiHelper extends UiBaseLocators {
   async addColor(value: string) {
     await this.click(this.addColorBtn);
     await this.enterText(this.colorValueTxt, value);
+  }
+
+  async enterColorLabel(label: string) {
+    await this.enterText(this.page.getByTestId('property:items').getByPlaceholder('Label...').getByRole('textbox').last(), label);
   }
 
   // Label

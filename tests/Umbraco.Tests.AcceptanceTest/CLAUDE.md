@@ -12,7 +12,7 @@ Playwright end-to-end tests for Umbraco CMS. This file covers **how the suite is
 npx tsc -p tsconfig.json --noEmit   # type-checks lib/ AND tests/
 ```
 
-There is no lint step: the dropped-promise discipline in §3 is a convention you must apply by hand, not something a tool enforces.
+There is no lint step: the dropped-promise discipline in [Flakiness-avoidance conventions](#3-flakiness-avoidance-conventions) is a convention you must apply by hand, not something a tool enforces.
 
 ---
 
@@ -30,7 +30,7 @@ ApiHelpers          lib/helpers/ApiHelpers.ts      HTTP transport (get/post/put/
 ```
 
 - Tests reach these via the `umbracoUi.*` and `umbracoApi.*` fixtures.
-- `lib/` is published to npm as `@umbraco/acceptance-test-helpers`. Treat exported helper signatures as a **public contract** — prefer adding optional parameters or new overloads over changing/removing existing ones.
+- `lib/` is published to npm as `@umbraco-cms/acceptance-test-helpers`. Treat exported helper signatures as a **public contract** — prefer adding optional parameters or new overloads over changing/removing existing ones.
 
 ---
 

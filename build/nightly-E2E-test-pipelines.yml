@@ -317,6 +317,7 @@ stages:
     dependsOn: [Build, Integration]
     condition: in(dependencies.Build.result, 'Succeeded', 'SucceededWithIssues')
     variables:
+      umbracoVersion: $[ stageDependencies.Build.A.outputs['build.NBGV_NuGetPackageVersion'] ]
       npm_config_cache: $(Pipeline.Workspace)/.npm_e2e
       # Enable console logging in Release mode
       SERILOG__WRITETO__0__NAME: Async
@@ -496,6 +497,7 @@ stages:
     dependsOn: [Build, DefaultConfigE2E]
     condition: in(dependencies.Build.result, 'Succeeded', 'SucceededWithIssues')
     variables:
+      umbracoVersion: $[ stageDependencies.Build.A.outputs['build.NBGV_NuGetPackageVersion'] ]
       npm_config_cache: $(Pipeline.Workspace)/.npm_e2e
       ASPNETCORE_URLS: https://localhost:44331
       PlaywrightPassword: UmbracoAcceptance123!
@@ -595,6 +597,43 @@ stages:
               testCommand: "npx playwright test --project=contentSettingConfig"
               CONNECTIONSTRINGS__UMBRACODBDSN: Server=(local);Database=Umbraco;User Id=sa;Password=$(SA_PASSWORD);Encrypt=True;TrustServerCertificate=True
               CONNECTIONSTRINGS__UMBRACODBDSN_PROVIDERNAME: Microsoft.Data.SqlClient
+              additionalEnvironmentVariables: false
+            # EnvironmentPermissionsConfig
+            LinuxEnvironmentPermissionsCreateDenied:
+              vmImage: "ubuntu-latest"
+              testFolder: "EnvironmentPermissionsConfig"
+              port: ''
+              testCommand: "npx playwright test --project=environmentPermissionsCreateDenied"
+              CONNECTIONSTRINGS__UMBRACODBDSN: Server=(local);Database=Umbraco;User Id=sa;Password=$(SA_PASSWORD);Encrypt=True;TrustServerCertificate=True
+              CONNECTIONSTRINGS__UMBRACODBDSN_PROVIDERNAME: Microsoft.Data.SqlClient
+              ENVIRONMENTPERMISSIONSTEST__DENIEDOPERATIONS: Create
+              additionalEnvironmentVariables: false
+            LinuxEnvironmentPermissionsUpdateDenied:
+              vmImage: "ubuntu-latest"
+              testFolder: "EnvironmentPermissionsConfig"
+              port: ''
+              testCommand: "npx playwright test --project=environmentPermissionsUpdateDenied"
+              CONNECTIONSTRINGS__UMBRACODBDSN: Server=(local);Database=Umbraco;User Id=sa;Password=$(SA_PASSWORD);Encrypt=True;TrustServerCertificate=True
+              CONNECTIONSTRINGS__UMBRACODBDSN_PROVIDERNAME: Microsoft.Data.SqlClient
+              ENVIRONMENTPERMISSIONSTEST__DENIEDOPERATIONS: Update
+              additionalEnvironmentVariables: false
+            LinuxEnvironmentPermissionsDeleteDenied:
+              vmImage: "ubuntu-latest"
+              testFolder: "EnvironmentPermissionsConfig"
+              port: ''
+              testCommand: "npx playwright test --project=environmentPermissionsDeleteDenied"
+              CONNECTIONSTRINGS__UMBRACODBDSN: Server=(local);Database=Umbraco;User Id=sa;Password=$(SA_PASSWORD);Encrypt=True;TrustServerCertificate=True
+              CONNECTIONSTRINGS__UMBRACODBDSN_PROVIDERNAME: Microsoft.Data.SqlClient
+              ENVIRONMENTPERMISSIONSTEST__DENIEDOPERATIONS: Delete
+              additionalEnvironmentVariables: false
+            LinuxEnvironmentPermissionsAllDenied:
+              vmImage: "ubuntu-latest"
+              testFolder: "EnvironmentPermissionsConfig"
+              port: ''
+              testCommand: "npx playwright test --project=environmentPermissionsAllDenied"
+              CONNECTIONSTRINGS__UMBRACODBDSN: Server=(local);Database=Umbraco;User Id=sa;Password=$(SA_PASSWORD);Encrypt=True;TrustServerCertificate=True
+              CONNECTIONSTRINGS__UMBRACODBDSN_PROVIDERNAME: Microsoft.Data.SqlClient
+              ENVIRONMENTPERMISSIONSTEST__DENIEDOPERATIONS: Create,Update,Delete
               additionalEnvironmentVariables: false
             # SMTP
             LinuxSMTP:
