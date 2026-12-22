@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Npgsql;
 
-namespace Umbraco.Cms.Tests.PostgreSqlSecurity;
+namespace Umbraco.Tests.PostgreSqlExtra;
 
 public static class SecurityTestConfiguration
 {

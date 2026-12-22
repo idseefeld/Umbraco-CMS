@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Umbraco.Cms.Tests.PostgreSqlSecurity;
+namespace Umbraco.Tests.PostgreSqlExtra;
 
 public static class MarkdownReportWriter
 {

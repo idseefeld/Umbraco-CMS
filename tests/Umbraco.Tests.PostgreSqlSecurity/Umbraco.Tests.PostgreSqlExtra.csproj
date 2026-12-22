@@ -2,7 +2,7 @@
   <PropertyGroup>
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
-    <RootNamespace>Umbraco.Cms.Tests.PostgreSqlSecurity</RootNamespace>
+    <RootNamespace>Umbraco.Tests.PostgreSqlExtra</RootNamespace>
     <NoWarn>$(NoWarn),CS0618</NoWarn>
   </PropertyGroup>
   <ItemGroup>

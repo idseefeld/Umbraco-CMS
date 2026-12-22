@@ -6,7 +6,7 @@ using Umbraco.Cms.Core.Services;
 using Umbraco.Cms.Tests.Common.Testing;
 using Umbraco.Cms.Tests.Integration.Testing;
 
-namespace Umbraco.Cms.Tests.PostgreSqlSecurity;
+namespace Umbraco.Tests.PostgreSqlExtra;
 
 [TestFixture]
 [UmbracoTest(

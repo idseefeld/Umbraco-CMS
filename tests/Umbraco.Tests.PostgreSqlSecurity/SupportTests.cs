@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using NUnit.Framework;
 
-namespace Umbraco.Cms.Tests.PostgreSqlSecurity;
+namespace Umbraco.Tests.PostgreSqlExtra;
 
 [TestFixture]
 internal sealed class SupportTests

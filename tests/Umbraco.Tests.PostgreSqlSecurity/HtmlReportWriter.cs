@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 
-namespace Umbraco.Cms.Tests.PostgreSqlSecurity;
+namespace Umbraco.Tests.PostgreSqlExtra;
 
 public static class HtmlReportWriter
 {

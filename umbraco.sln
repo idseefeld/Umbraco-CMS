@@ -217,7 +217,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "analysis", "analysis", "{3B
 		docs\analysis\WIP-checkpoint.md = docs\analysis\WIP-checkpoint.md
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Umbraco.Tests.PostgreSqlSecurity", "tests\Umbraco.Tests.PostgreSqlSecurity\Umbraco.Tests.PostgreSqlSecurity.csproj", "{6F73254C-85B3-4D30-B0D5-AAC694522821}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Umbraco.Tests.PostgreSqlExtra", "tests\Umbraco.Tests.PostgreSqlSecurity\Umbraco.Tests.PostgreSqlExtra.csproj", "{6F73254C-85B3-4D30-B0D5-AAC694522821}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NPoco", "NPoco", "{C1288BB8-BAE0-47F3-9E61-D21EC00149B3}"
 	ProjectSection(SolutionItems) = preProject

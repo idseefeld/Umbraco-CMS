@@ -1,4 +1,4 @@
-namespace Umbraco.Cms.Tests.PostgreSqlSecurity;
+namespace Umbraco.Tests.PostgreSqlExtra;
 
 public sealed record StepRecord(
     int Worker,
