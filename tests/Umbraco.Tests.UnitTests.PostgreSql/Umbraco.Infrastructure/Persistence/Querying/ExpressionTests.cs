@@ -97,14 +97,14 @@ public class ExpressionTests : BaseUsingPostgreSqlSyntax
         cachedExpression.Wrap(predicate1);
         var modelToSqlExpressionHelper1 = new ModelToSqlExpressionVisitor<IContent>(SqlContext.SqlSyntax, Mappers);
         var result1 = modelToSqlExpressionHelper1.Visit(cachedExpression);
-        Assert.AreEqual("UPPER(\"umbracoNode\".\"path\"::text) LIKE UPPER(@0)", result1);
+        Assert.AreEqual("UPPER(\"umbracoNode\".\"path\"::text) LIKE UPPER(@0) ESCAPE '\\'", result1);
         Assert.AreEqual("-1%", modelToSqlExpressionHelper1.GetSqlParameters()[0]);
 
         Expression<Func<IContent, bool>> predicate2 = content => content.Path.StartsWith("-1,123,97");
         cachedExpression.Wrap(predicate2);
         var modelToSqlExpressionHelper2 = new ModelToSqlExpressionVisitor<IContent>(SqlContext.SqlSyntax, Mappers);
         var result2 = modelToSqlExpressionHelper2.Visit(cachedExpression);
-        Assert.AreEqual("UPPER(\"umbracoNode\".\"path\"::text) LIKE UPPER(@0)", result2);
+        Assert.AreEqual("UPPER(\"umbracoNode\".\"path\"::text) LIKE UPPER(@0) ESCAPE '\\'", result2);
         Assert.AreEqual("-1,123,97%", modelToSqlExpressionHelper2.GetSqlParameters()[0]);
     }
 
@@ -116,7 +116,7 @@ public class ExpressionTests : BaseUsingPostgreSqlSyntax
         var modelToSqlExpressionHelper = new ModelToSqlExpressionVisitor<IContent>(SqlContext.SqlSyntax, Mappers);
         var result = modelToSqlExpressionHelper.Visit(predicate);
 
-        Assert.AreEqual("UPPER(\"umbracoNode\".\"path\"::text) LIKE UPPER(@0)", result);
+        Assert.AreEqual("UPPER(\"umbracoNode\".\"path\"::text) LIKE UPPER(@0) ESCAPE '\\'", result);
         Assert.AreEqual("-1%", modelToSqlExpressionHelper.GetSqlParameters()[0]);
     }
 
@@ -213,21 +213,21 @@ public class ExpressionTests : BaseUsingPostgreSqlSyntax
         var result = modelToSqlExpressionHelper.Visit(predicate);
 
         Console.WriteLine(result);
-        Assert.AreEqual("UPPER(\"umbracoUser\".\"userLogin\"::text) LIKE UPPER(@0)", result);
+        Assert.AreEqual("UPPER(\"umbracoUser\".\"userLogin\"::text) LIKE UPPER(@0) ESCAPE '\\'", result);
 
         predicate = user => user.Login.StartsWith(GetSomeValue("aaaaa"));
         modelToSqlExpressionHelper = new PocoToSqlExpressionVisitor<UserDto>(SqlContext, null);
         result = modelToSqlExpressionHelper.Visit(predicate);
 
         Console.WriteLine(result);
-        Assert.AreEqual("UPPER(\"umbracoUser\".\"userLogin\"::text) LIKE UPPER(@0)", result);
+        Assert.AreEqual("UPPER(\"umbracoUser\".\"userLogin\"::text) LIKE UPPER(@0) ESCAPE '\\'", result);
 
         predicate = user => user.Login.StartsWith(GetSomeValue("aaaaa"));
         modelToSqlExpressionHelper = new PocoToSqlExpressionVisitor<UserDto>(SqlContext, null);
         result = modelToSqlExpressionHelper.Visit(predicate);
 
         Console.WriteLine(result);
-        Assert.AreEqual("UPPER(\"umbracoUser\".\"userLogin\"::text) LIKE UPPER(@0)", result);
+        Assert.AreEqual("UPPER(\"umbracoUser\".\"userLogin\"::text) LIKE UPPER(@0) ESCAPE '\\'", result);
 
         var foo = new Foo { Value = "aaaaa" };
         predicate = user => user.Login.StartsWith(foo.Value);
@@ -235,7 +235,7 @@ public class ExpressionTests : BaseUsingPostgreSqlSyntax
         result = modelToSqlExpressionHelper.Visit(predicate);
 
         Console.WriteLine(result);
-        Assert.AreEqual("UPPER(\"umbracoUser\".\"userLogin\"::text) LIKE UPPER(@0)", result);
+        Assert.AreEqual("UPPER(\"umbracoUser\".\"userLogin\"::text) LIKE UPPER(@0) ESCAPE '\\'", result);
 
         // below does not work, we want to output
         // LIKE concat(\"group].\"name], ',%')

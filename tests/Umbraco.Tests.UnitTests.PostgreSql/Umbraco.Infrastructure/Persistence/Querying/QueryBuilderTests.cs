@@ -29,7 +29,7 @@ public class QueryBuilderTests : BaseUsingPostgreSqlSyntax
         var result = translator.Translate();
         var strResult = result.SQL;
 
-        var expectedResult = "SELECT *\nFROM umbracoNode\nWHERE (UPPER(\"umbracoNode\".\"path\"::text) LIKE UPPER(@0))";
+        var expectedResult = "SELECT *\nFROM umbracoNode\nWHERE (UPPER(\"umbracoNode\".\"path\"::text) LIKE UPPER(@0) ESCAPE '\\')";
 
         // Assert
         Assert.That(strResult, Is.Not.Empty);
